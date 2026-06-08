@@ -204,6 +204,32 @@ const dict = {
       linkedin: "Réseau Pro",
       footer: "Elie Jordan Ngongang Nzeunga",
       statusText: "En ligne"
+    },
+    form: {
+      title: "Formulaire de Contact",
+      salutation: "Civilité",
+      mr: "Monsieur",
+      ms: "Madame",
+      fullName: "Nom complet",
+      email: "Adresse e-mail",
+      occupation: "Votre profession / Ce que vous faites",
+      location: "Où vivez-vous ? (Ville, Pays)",
+      status: "Votre statut actuel",
+      student: "Étudiant",
+      worker: "Professionnel / Travailleur",
+      studySubject: "Qu'étudiez-vous ?",
+      workSubject: "Quel est votre poste / entreprise ?",
+      message: "Votre message",
+      send: "Envoyer l'E-mail",
+      cancel: "Annuler",
+      placeholderName: "Ex. Jean Dupont",
+      placeholderEmail: "Ex. jean.dupont@email.com",
+      placeholderOcc: "Ex. Recruteur, Ingénieur, Manager...",
+      placeholderLoc: "Ex. Paris, France",
+      placeholderStudy: "Ex. Informatique, Design...",
+      placeholderWork: "Ex. RH @ Company, Développeur...",
+      placeholderMsg: "Décrivez votre projet ou opportunité...",
+      ctaHero: "Remplir le Formulaire",
     }
   },
   de: {
@@ -310,11 +336,37 @@ const dict = {
       title: "Kontakt",
       cta: "Kooperation starten",
       button: "Nachricht senden",
-      email: "Direkte E-Mail",
-      github: "Quellcode",
-      linkedin: "Berufsnetzwerk",
+      email: "E-Mail schreiben",
+      github: "Code ansehen",
+      linkedin: "Profil ansehen",
       footer: "Elie Jordan Ngongang Nzeunga",
       statusText: "Online"
+    },
+    form: {
+      title: "Kontaktformular",
+      salutation: "Anrede",
+      mr: "Herr",
+      ms: "Frau",
+      fullName: "Vollständiger Name",
+      email: "E-Mail-Adresse",
+      occupation: "Ihr Beruf / Was Sie tun",
+      location: "Wo leben Sie? (Stadt, Land)",
+      status: "Aktueller Status",
+      student: "Student",
+      worker: "Berufstätig",
+      studySubject: "Was studieren Sie?",
+      workSubject: "Was ist Ihre Position / Firma?",
+      message: "Ihre Nachricht",
+      send: "E-Mail senden",
+      cancel: "Abbrechen",
+      placeholderName: "z.B. Max Mustermann",
+      placeholderEmail: "z.B. max.mustermann@email.com",
+      placeholderOcc: "z.B. Recruiter, Ingenieur, Manager...",
+      placeholderLoc: "z.B. Berlin, Deutschland",
+      placeholderStudy: "z.B. Informatik, Design...",
+      placeholderWork: "z.B. HR @ Firma, Entwickler...",
+      placeholderMsg: "Beschreiben Sie Ihr Projekt oder Ihre Gelegenheit...",
+      ctaHero: "Formular ausfüllen",
     }
   },
   en: {
@@ -426,6 +478,32 @@ const dict = {
       linkedin: "LinkedIn",
       footer: "Elie Jordan Ngongang Nzeunga",
       statusText: "Online"
+    },
+    form: {
+      title: "Contact Form",
+      salutation: "Salutation",
+      mr: "Mr.",
+      ms: "Ms.",
+      fullName: "Full Name",
+      email: "Email Address",
+      occupation: "Your occupation / What you do",
+      location: "Where do you live? (City, Country)",
+      status: "Current Status",
+      student: "Student",
+      worker: "Professional / Worker",
+      studySubject: "What are you studying?",
+      workSubject: "What is your job position / company?",
+      message: "Your message",
+      send: "Send Email",
+      cancel: "Cancel",
+      placeholderName: "e.g. John Doe",
+      placeholderEmail: "e.g. john.doe@email.com",
+      placeholderOcc: "e.g. Recruiter, Engineer, Manager...",
+      placeholderLoc: "e.g. London, UK",
+      placeholderStudy: "e.g. Computer Science, Design...",
+      placeholderWork: "e.g. HR @ Company, Developer...",
+      placeholderMsg: "Describe your project or opportunity...",
+      ctaHero: "Fill the Form",
     }
   }
 };
@@ -433,7 +511,57 @@ const dict = {
 function App() {
   const [lang, setLang] = useState('fr');
   const [scrolled, setScrolled] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    salutation: 'Mr',
+    fullName: '',
+    email: '',
+    occupation: '',
+    location: '',
+    status: 'student',
+    subject: '',
+    message: ''
+  });
   const activeDict = dict[lang];
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const statusText = formData.status === 'student' 
+      ? (lang === 'fr' ? 'Étudiant' : lang === 'de' ? 'Student' : 'Student')
+      : (lang === 'fr' ? 'Travailleur' : lang === 'de' ? 'Berufstätig' : 'Worker');
+
+    const subjectLabel = formData.status === 'student'
+      ? (lang === 'fr' ? "Sujet d'études" : lang === 'de' ? "Studienfach" : "Field of study")
+      : (lang === 'fr' ? "Poste / Entreprise" : lang === 'de' ? "Position / Firma" : "Position / Company");
+
+    const emailBody = 
+`Bonjour Elie Jordan,
+
+Vous avez reçu un nouveau message de contact depuis votre CV en ligne :
+
+- Civilité : ${formData.salutation}
+- Nom complet : ${formData.fullName}
+- E-mail : ${formData.email}
+- Profession : ${formData.occupation}
+- Localisation : ${formData.location}
+- Statut : ${statusText}
+- ${subjectLabel} : ${formData.subject}
+
+Message :
+--------------------------------------------------
+${formData.message}
+--------------------------------------------------`;
+
+    const mailtoSubject = encodeURIComponent(`Contact CV - ${formData.fullName}`);
+    const mailtoBody = encodeURIComponent(emailBody);
+    window.location.href = `mailto:eliejordanngongangnzeunga@gmail.com?subject=${mailtoSubject}&body=${mailtoBody}`;
+    setIsFormOpen(false);
+  };
 
   // Ref assignments for magnetic hover actions
   const btnDownloadRef = useMagnetic(0.25);
@@ -659,7 +787,7 @@ function App() {
               {activeDict.hero.tagline}
             </p>
 
-            <div className="hero-entry flex items-center gap-4 no-print">
+            <div className="hero-entry flex flex-wrap items-center gap-4 no-print">
               <a 
                 href="#contact" 
                 className="px-6 py-3 rounded-full bg-[#7B61FF] hover:bg-[#6b50e6] font-bold text-xs tracking-wider uppercase transition-all box-glow inline-flex items-center gap-2 group"
@@ -667,6 +795,13 @@ function App() {
                 {activeDict.contact.cta}
                 <ArrowUpRight className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
               </a>
+              <button 
+                onClick={() => setIsFormOpen(true)}
+                className="px-6 py-3 rounded-full bg-white text-[#0A0A14] hover:bg-[#7B61FF] hover:text-white font-bold text-xs tracking-wider uppercase transition-all box-glow inline-flex items-center gap-2 group"
+              >
+                {activeDict.form.ctaHero}
+                <Mail className="w-4 h-4 text-[#7B61FF] group-hover:text-white transition-colors" />
+              </button>
               <a 
                 href="#about" 
                 className="px-6 py-3 rounded-full border border-white/10 hover:border-white/30 text-xs font-bold tracking-wider uppercase transition-colors inline-flex items-center gap-1.5"
@@ -1028,14 +1163,23 @@ function App() {
         </div>
 
         {/* Large Magnetic Email Action Button */}
-        <div className="flex justify-center mb-16 no-print">
-          <a
+        <div className="flex flex-col sm:flex-row justify-center items-center gap-4 mb-16 no-print">
+          <button
             ref={btnContactRef}
-            href="mailto:eliejordanngongangnzeunga@gmail.com"
+            onClick={() => setIsFormOpen(true)}
             className="btn-magnetic px-10 py-6 rounded-full bg-[#7B61FF] hover:bg-[#6b50e6] text-white font-sora font-bold text-sm tracking-widest uppercase transition-all box-glow inline-flex items-center gap-3"
           >
-            {activeDict.contact.button}
+            {activeDict.form.ctaHero}
             <span className="p-1 bg-[#0A0A14] text-white rounded-full flex items-center justify-center shrink-0">
+              <Mail className="w-3.5 h-3.5" />
+            </span>
+          </button>
+          <a
+            href="mailto:eliejordanngongangnzeunga@gmail.com"
+            className="px-10 py-6 rounded-full border border-white/10 hover:border-white/30 text-[#F0EFF4] font-sora font-bold text-sm tracking-widest uppercase transition-all box-glow inline-flex items-center gap-3"
+          >
+            {activeDict.contact.button}
+            <span className="p-1 bg-[#7B61FF] text-[#0A0A14] rounded-full flex items-center justify-center shrink-0">
               <Mail className="w-3.5 h-3.5" />
             </span>
           </a>
@@ -1092,6 +1236,163 @@ function App() {
           </div>
         </footer>
       </section>
+
+      {/* Contact Form Modal */}
+      {isFormOpen && (
+        <div className="fixed inset-0 bg-[#0A0A14]/90 backdrop-blur-md flex items-center justify-center z-50 p-4 overflow-y-auto no-print">
+          <div className="relative w-full max-w-lg bg-[#18181B] border border-[#7B61FF]/30 rounded-[2.5rem] p-6 md:p-10 box-glow overflow-y-auto max-h-[92dvh] animate-[zoomIn_0.3s_ease-out] text-left">
+            <h3 className="font-instrument italic text-3xl text-[#7B61FF] mb-2">{activeDict.form.title}</h3>
+            
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-6">
+              {/* Salutation & Full Name */}
+              <div className="grid grid-cols-3 gap-3">
+                <div className="col-span-1">
+                  <label className="block text-[10px] font-fira uppercase tracking-wider text-[#8E8E9F] mb-1.5">{activeDict.form.salutation}</label>
+                  <select
+                    name="salutation"
+                    value={formData.salutation}
+                    onChange={handleInputChange}
+                    className="w-full bg-[#0A0A14] border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-[#7B61FF] transition-colors"
+                  >
+                    <option value="Mr">{activeDict.form.mr}</option>
+                    <option value="Ms">{activeDict.form.ms}</option>
+                  </select>
+                </div>
+                <div className="col-span-2">
+                  <label className="block text-[10px] font-fira uppercase tracking-wider text-[#8E8E9F] mb-1.5">{activeDict.form.fullName}</label>
+                  <input
+                    type="text"
+                    name="fullName"
+                    required
+                    placeholder={activeDict.form.placeholderName}
+                    value={formData.fullName}
+                    onChange={handleInputChange}
+                    className="w-full bg-[#0A0A14] border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-white/20 focus:outline-none focus:border-[#7B61FF] transition-colors"
+                  />
+                </div>
+              </div>
+
+              {/* Email Address */}
+              <div>
+                <label className="block text-[10px] font-fira uppercase tracking-wider text-[#8E8E9F] mb-1.5">{activeDict.form.email}</label>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  placeholder={activeDict.form.placeholderEmail}
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  className="w-full bg-[#0A0A14] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/20 focus:outline-none focus:border-[#7B61FF] transition-colors"
+                />
+              </div>
+
+              {/* Occupation & Location */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-fira uppercase tracking-wider text-[#8E8E9F] mb-1.5">{activeDict.form.occupation}</label>
+                  <input
+                    type="text"
+                    name="occupation"
+                    required
+                    placeholder={activeDict.form.placeholderOcc}
+                    value={formData.occupation}
+                    onChange={handleInputChange}
+                    className="w-full bg-[#0A0A14] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/20 focus:outline-none focus:border-[#7B61FF] transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-fira uppercase tracking-wider text-[#8E8E9F] mb-1.5">{activeDict.form.location}</label>
+                  <input
+                    type="text"
+                    name="location"
+                    required
+                    placeholder={activeDict.form.placeholderLoc}
+                    value={formData.location}
+                    onChange={handleInputChange}
+                    className="w-full bg-[#0A0A14] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/20 focus:outline-none focus:border-[#7B61FF] transition-colors"
+                  />
+                </div>
+              </div>
+
+              {/* Status Radio Choice */}
+              <div>
+                <label className="block text-[10px] font-fira uppercase tracking-wider text-[#8E8E9F] mb-2">{activeDict.form.status}</label>
+                <div className="flex gap-4">
+                  <label className="flex items-center gap-2 text-xs text-[#8E8E9F] cursor-pointer">
+                    <input
+                      type="radio"
+                      name="status"
+                      value="student"
+                      checked={formData.status === 'student'}
+                      onChange={handleInputChange}
+                      className="accent-[#7B61FF]"
+                    />
+                    {activeDict.form.student}
+                  </label>
+                  <label className="flex items-center gap-2 text-xs text-[#8E8E9F] cursor-pointer">
+                    <input
+                      type="radio"
+                      name="status"
+                      value="worker"
+                      checked={formData.status === 'worker'}
+                      onChange={handleInputChange}
+                      className="accent-[#7B61FF]"
+                    />
+                    {activeDict.form.worker}
+                  </label>
+                </div>
+              </div>
+
+              {/* Subject details depending on status selection */}
+              <div>
+                <label className="block text-[10px] font-fira uppercase tracking-wider text-[#8E8E9F] mb-1.5">
+                  {formData.status === 'student' ? activeDict.form.studySubject : activeDict.form.workSubject}
+                </label>
+                <input
+                  type="text"
+                  name="subject"
+                  required
+                  placeholder={formData.status === 'student' ? activeDict.form.placeholderStudy : activeDict.form.placeholderWork}
+                  value={formData.subject}
+                  onChange={handleInputChange}
+                  className="w-full bg-[#0A0A14] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/20 focus:outline-none focus:border-[#7B61FF] transition-colors"
+                />
+              </div>
+
+              {/* Message */}
+              <div>
+                <label className="block text-[10px] font-fira uppercase tracking-wider text-[#8E8E9F] mb-1.5">{activeDict.form.message}</label>
+                <textarea
+                  name="message"
+                  required
+                  rows="3"
+                  placeholder={activeDict.form.placeholderMsg}
+                  value={formData.message}
+                  onChange={handleInputChange}
+                  className="w-full bg-[#0A0A14] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-white/20 focus:outline-none focus:border-[#7B61FF] transition-colors resize-none"
+                ></textarea>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex justify-end gap-3 mt-4">
+                <button
+                  type="button"
+                  onClick={() => setIsFormOpen(false)}
+                  className="px-5 py-2.5 rounded-full border border-white/10 hover:bg-white/5 text-xs font-bold transition-all text-[#8E8E9F] hover:text-white"
+                >
+                  {activeDict.form.cancel}
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-2.5 rounded-full bg-white text-[#0A0A14] hover:bg-[#7B61FF] hover:text-white text-xs font-bold transition-all box-glow"
+                >
+                  {activeDict.form.send}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
